@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from "react";
 import "./Show_Flights.css";
 import airlines_logo from "../../images/airlines_icon.png";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { useFlightContext } from "../../context/FlightContext";
-import axios from "axios";
-import Cookies from "js-cookie";
+import { useAuth } from "../../context/AuthContext";
+import { flightService } from "../../services";
 
 export default function Show_Flights(props) {
-  const { selectedFlight, setSelectedFlight } = useFlightContext();
+  const { setSelectedFlight } = useFlightContext();
+  const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
 
   const [filteredFlightsArray, setFilteredFlightsArray] = useState([
@@ -172,21 +173,16 @@ export default function Show_Flights(props) {
   };
 
   const handleSelectedFlight = async (flightID) => {
-    const url = `http://localhost:8080/flight/${flightID}`;
-    const userID = parseInt(Cookies.get("userID"));
     try {
-      if (userID > 0) {
-        console.log("In IF")
-        const response = await axios.get(url);
-        setSelectedFlight([response.data]);
+      if (isAuthenticated) {
+        const flightData = await flightService.getFlightById(flightID);
+        setSelectedFlight([flightData]);
         navigate(`/summary/${flightID}`);
       } else {
-        console.log("In ELSE");
         alert("Please Login to book Flight");
-        navigate("/Login");
+        navigate("/login");
       }
     } catch (error) {
-      // Handle error
       console.error("Error:", error);
     }
   };

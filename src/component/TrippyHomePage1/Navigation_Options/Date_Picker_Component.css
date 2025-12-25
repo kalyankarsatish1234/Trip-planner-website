@@ -2,32 +2,46 @@
 .datepicker-container {
   text-align: left;
   vertical-align: top;
-  align-items: center;
-  margin: auto;
-  border-radius: 5px;
-  height: 100%;
   width: 100%;
 }
 
 /* Styles for the datepicker input */
 .datepicker {
-  border: 1px solid #ccc;
-  border-radius: 5px;
+  border: none;
+  border-radius: 0;
   text-align: left;
-  margin: 5px;
-  font-size: 20px;
-  height: 85%;
-  width: 85%;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1f2937;
+  width: 100%;
+  padding: 4px 0;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+.datepicker::placeholder {
+  color: #9ca3af;
+  font-weight: 400;
+}
+
+.datepicker:focus {
+  outline: none;
+  border-bottom: 2px solid #3b82f6;
 }
 
 /* Styles for the datepicker wrapper */
 .react-datepicker-wrapper {
-  height: 100%;
+  width: 100%;
+}
+
+.react-datepicker__input-container {
+  width: 100%;
 }
 
 /* Responsive styles for smaller screens */
-@media only screen and (max-width: 600px) {
+@media only screen and (max-width: 768px) {
   .datepicker {
-    width: 90%; /* Adjust the width for smaller screens */
+    font-size: 15px;
   }
 }

@@ -1,19 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import "./Traveller_Details.css";
 import { useFlightContext } from "../../context/FlightContext";
-import axios from "axios";
-import Cookies from 'js-cookie';
+import { useAuth } from "../../context/AuthContext";
+import { bookingService } from "../../services";
 
 const Traveller_Details = () => {
   const {
     numberOfTravellers,
     setTravellerDetails,
-    bookingDetails,
     setBookingDetails,
-    bookingGenerated,
     setBookingGenerated,
     selectedFlight
   } = useFlightContext();
+  const { user } = useAuth();
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState(null);
 
 
   const [formData, setFormData] = useState(
@@ -34,12 +35,19 @@ const Traveller_Details = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const user_ID = parseInt(Cookies.get("userID"));
-    console.log(formData, "Form");
-    await setTravellerDetails(formData);
+    setSubmitting(true);
+    setError(null);
 
-    let booking = {
-      userID: user_ID,
+    if (!user?.userID) {
+      setError("Please login to continue");
+      setSubmitting(false);
+      return;
+    }
+
+    setTravellerDetails(formData);
+
+    const booking = {
+      userID: user.userID,
       flightID: parseInt(selectedFlight[0].flightID),
       travellers: formData.map((traveller) => ({
         name: `${traveller.firstName} ${traveller.lastName}`,
@@ -52,25 +60,20 @@ const Traveller_Details = () => {
     setBookingDetails(booking);
 
     try {
-      //   console.log(booking);
-      const response = await axios.post(
-        "http://localhost:8080/book/newbooking",
-        booking
-      );
-      //   console.log(bookingDetails, "booking Details");
-      setBookingGenerated(response.data);
-      console.log("POST request successful:", response.data);
-
-      // Handle response data
-    } catch (error) {
-      console.error("Error making POST request:", error);
-      // Handle errors
+      const bookingData = await bookingService.createBooking(booking);
+      setBookingGenerated(bookingData);
+    } catch (err) {
+      console.error("Error creating booking:", err);
+      setError(err.message || "Failed to create booking. Please try again.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
   return (
     <div className="traveller-details-container">
       <h3 className="form-title">Traveller Details</h3>
+      {error && <div className="alert alert-danger">{error}</div>}
       <form onSubmit={handleSubmit} className="form">
         {formData.map((traveller, index) => (
           <div key={index}>
@@ -86,6 +89,7 @@ const Traveller_Details = () => {
                     onChange={(e) => handleChange(e, index)}
                     required
                     className="form-input"
+                    disabled={submitting}
                   />
                 </label>
               </div>
@@ -99,6 +103,7 @@ const Traveller_Details = () => {
                     onChange={(e) => handleChange(e, index)}
                     required
                     className="form-input"
+                    disabled={submitting}
                   />
                 </label>
               </div>
@@ -113,6 +118,7 @@ const Traveller_Details = () => {
                     onChange={(e) => handleChange(e, index)}
                     required
                     className="form-input"
+                    disabled={submitting}
                   >
                     <option value="">Select</option>
                     <option value="male">Male</option>
@@ -130,14 +136,15 @@ const Traveller_Details = () => {
                     onChange={(e) => handleChange(e, index)}
                     required
                     className="form-input"
+                    disabled={submitting}
                   />
                 </label>
               </div>
             </div>
           </div>
         ))}
-        <button type="submit" className="submit-btn">
-          Submit Traveller Details
+        <button type="submit" className="submit-btn" disabled={submitting}>
+          {submitting ? "Submitting..." : "Submit Traveller Details"}
         </button>
       </form>
     </div>

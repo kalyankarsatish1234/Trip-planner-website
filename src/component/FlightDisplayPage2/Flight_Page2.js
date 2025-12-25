@@ -3,10 +3,12 @@ import "./Flight_Page2.css";
 import Show_Flights from "./Show_Flights";
 import Flight_Filter from "./Flight_Filter";
 import { useFlightContext } from "../../context/FlightContext";
-import axios from "axios";
+import { flightService } from "../../services";
 
 export default function Flight_Page2() {
   const [newFlight, setNewFlights] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const {
     flightFromCity,
     flightToCity,
@@ -14,20 +16,31 @@ export default function Flight_Page2() {
     numberOfTravellers,
   } = useFlightContext();
 
-  const url = `http://localhost:8080/flight/${flightToCity}/${flightFromCity}/${flightDepartureDate}/${numberOfTravellers}`;
   useEffect(() => {
-    axios
-      .get(url)
-      .then((response) => {
-        console.log(response.data);
-        // Set the newCities state with the updated array
-        setNewFlights(response.data);
-      })
-      .catch((error) => {
-        // Handle error
-        console.error("Error:", error);
-      });
-  }, []);
+    const searchFlights = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const flights = await flightService.searchFlights(
+          flightToCity,
+          flightFromCity,
+          flightDepartureDate,
+          numberOfTravellers
+        );
+        setNewFlights(flights);
+      } catch (err) {
+        console.error("Error fetching flights:", err);
+        setError("Failed to search flights. Please try again.");
+        setNewFlights([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    if (flightFromCity && flightToCity && flightDepartureDate) {
+      searchFlights();
+    }
+  }, [flightFromCity, flightToCity, flightDepartureDate, numberOfTravellers]);
 
   const [filterByAirline, setFilterByAirline] = useState([]);
   const [filterByStops, setFilterByStops] = useState([]);
@@ -59,7 +72,7 @@ export default function Flight_Page2() {
   return (
     <div className="flight_page2_container">
       <div className="flight_filter_container">
-        <h3>Fliter</h3>
+        <h3>Filter</h3>
         <Flight_Filter
           getClearFilterArrayFunction={getClearFilterArrayFunction}
           getFilterByAirlineFunction={getFilterByAirlineFunction}
@@ -71,15 +84,25 @@ export default function Flight_Page2() {
       </div>
       <div className="flight_details_display_container">
         <h3>Available Flights</h3>
-        <Show_Flights
-          flightsArray={newFlight}
-          flightClearFilter={flightClearFilter}
-          filterByAirline={filterByAirline}
-          filterByStops={filterByStops}
-          filterByDepartureTime={filterByDepartureTime}
-          filterByArrivalTime={filterByArrivalTime}
-          filterByPrice={filterByPrice}
-        />
+        {loading && (
+          <div className="d-flex justify-content-center py-4">
+            <div className="spinner-border text-primary" role="status">
+              <span className="visually-hidden">Loading...</span>
+            </div>
+          </div>
+        )}
+        {error && <div className="alert alert-danger">{error}</div>}
+        {!loading && !error && (
+          <Show_Flights
+            flightsArray={newFlight}
+            flightClearFilter={flightClearFilter}
+            filterByAirline={filterByAirline}
+            filterByStops={filterByStops}
+            filterByDepartureTime={filterByDepartureTime}
+            filterByArrivalTime={filterByArrivalTime}
+            filterByPrice={filterByPrice}
+          />
+        )}
       </div>
     </div>
   );

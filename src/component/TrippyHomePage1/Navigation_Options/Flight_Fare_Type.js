@@ -18,8 +18,7 @@ export default function Flight_Fare_Type() {
           {classTypes.map((classType, idx) => (
             <label key={idx}>
               <input type="radio" name="classType" value={classType.value} />
-              <b><h6>{classType.text} <br />
-              class</h6></b>
+              <span>{classType.text} class</span>
             </label>
           ))}
         </div>

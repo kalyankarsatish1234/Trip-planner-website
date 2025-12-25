@@ -1,19 +1,16 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import "./Flight_Detail_Selection.css";
 import Date_Picker_Component from "./Date_Picker_Component";
-
 import { useFlightContext } from "../../../context/FlightContext";
-
-import axios from "axios";
+import { flightService } from "../../../services";
 
 export default function Flight_Detail_Selection(props) {
   const { flightFromCity, setFlightFromCity } = useFlightContext();
-  // const [flightFromCity, setFlightFromCity] = useState("");
   const { flightToCity, setFlightToCity } = useFlightContext();
   const { flightDepartureDate, setflightDepartureDate } = useFlightContext();
   const { flightReturnDate, setflightReturnDate } = useFlightContext();
   const { numberOfTravellers, setNumberOfTravellers } = useFlightContext();
-  const { cities, setCities }  = useFlightContext();
+  const { cities, setCities } = useFlightContext();
 
   const handleInputChangeFromCity = (event) => {
     setFlightFromCity(event.target.value);
@@ -25,7 +22,7 @@ export default function Flight_Detail_Selection(props) {
 
   const handleDepartureDateChange = (date) => {
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month is zero-based
+    const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
     setflightDepartureDate(formattedDate);
@@ -33,29 +30,28 @@ export default function Flight_Detail_Selection(props) {
 
   const handleReturnDateChange = (date) => {
     const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, "0"); // Month is zero-based
+    const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
     const formattedDate = `${year}-${month}-${day}`;
     setflightReturnDate(formattedDate);
   };
 
   const handleNumberOfTravellersChange = (event) => {
-    const value = parseInt(event.target.value); // Convert input value to integer
+    const value = parseInt(event.target.value);
     setNumberOfTravellers(value);
   };
 
   useEffect(() => {
-    axios
-      .get("http://localhost:8080/flight/locations")
-      .then((response) => {
-        // Set the newCities state with the updated array
-        setCities(response.data);
-      })
-      .catch((error) => {
-        // Handle error
-        console.error("Error:", error);
-      });
-  }, []);
+    const fetchLocations = async () => {
+      try {
+        const locations = await flightService.getLocations();
+        setCities(locations);
+      } catch (error) {
+        console.error("Error fetching locations:", error);
+      }
+    };
+    fetchLocations();
+  }, [setCities]);
 
   return (
     <div class="flight_detail_container">
